@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Daily Stock Ranking - Academic Project Poster (A3 Portrait)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base: #ffffff;
+      --bg-panel: #f8f9fb;
+      --bg-card: #f0f2f5;
+      --bg-card-inner: #e8ecf1;
+      --border-panel: #d0d5dd;
+      --border-accent: #2962ff;
+
+      --text-main: #1a1a2e;
+      --text-muted: #5a6577;
+      --text-dim: #8896a6;
+
+      --profit-green: #0d8a4a;
+      --loss-red: #d32f2f;
+      --brand-cyan: #0277bd;
+      --brand-blue: #1a237e;
+      --accent-gold: #e68a00;
+      --accent-purple: #6a1b9a;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      background: #eee;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .print-controls { position: fixed; top: 14px; right: 20px; z-index: 9999; }
+    .btn-action {
+      background: linear-gradient(135deg, #1565c0, #0d47a1);
+      color: #fff; font-family: var(--font-sans); font-weight: 700;
+      font-size: 13px; padding: 8px 18px; border: none; border-radius: 6px;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(21,101,192,0.4);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ===== A3 PORTRAIT: 297mm x 420mm ===== */
+    .a3-poster {
+      width: 297mm; height: 420mm;
+      max-width: 297mm; max-height: 420mm;
+      margin: 20px auto;
+      padding: 6mm;
+      background: var(--bg-base);
+      display: flex; flex-direction: column;
+      gap: 3mm;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ===== HEADER ===== */
+    .header-banner {
+      background: linear-gradient(135deg, #1a237e 0%, #0d47a1 60%, #1565c0 100%);
+      border-radius: 7px;
+      padding: 4mm 5mm;
+      display: flex; align-items: center; justify-content: space-between;
+      color: #fff;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 48px; height: 48px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+    .title-text {
+      font-size: 17px; font-weight: 900; letter-spacing: -0.3px;
+      color: #fff; line-height: 1.15;
+    }
+    .subtitle-text { font-size: 8.5px; color: rgba(255,255,255,0.8); margin-top: 2px; font-weight: 500; }
+    .author-text { font-size: 8px; color: rgba(255,255,255,0.9); margin-top: 3px; font-weight: 600; letter-spacing: 0.2px; }
+    .header-right { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+    .badge {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      padding: 2px 7px; border-radius: 4px; font-size: 7px;
+      font-weight: 700; color: #fff; font-family: var(--font-mono);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .badge .dot { width: 5px; height: 5px; border-radius: 50%; background: #69f0ae; box-shadow: 0 0 6px #69f0ae; }
+    .dept-badge {
+      background: rgba(255,255,255,0.9); color: #1a237e;
+      padding: 3px 8px; border-radius: 4px; font-size: 7.5px;
+      font-weight: 700; text-align: center; line-height: 1.3;
+    }
+
+    /* ===== BODY ===== */
+    .body-area { flex: 1; display: flex; flex-direction: column; gap: 3mm; min-height: 0; }
+    .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+
+    /* ===== PANELS ===== */
+    .panel {
+      background: var(--bg-panel); border: 1.5px solid var(--border-panel);
+      border-radius: 6px; padding: 3mm 3.5mm;
+      display: flex; flex-direction: column;
+    }
+    .panel.b-cyan { border-left: 4px solid var(--brand-cyan); }
+    .panel.b-green { border-left: 4px solid var(--profit-green); }
+    .panel.b-gold { border-left: 4px solid var(--accent-gold); }
+    .panel.b-purple { border-left: 4px solid var(--accent-purple); }
+    .panel.b-red { border-left: 4px solid var(--loss-red); }
+
+    .sh {
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+      display: flex; align-items: center; gap: 5px;
+      margin-bottom: 2mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid var(--border-panel);
+      color: var(--text-main);
+    }
+    .sh .n {
+      font-size: 7.5px; font-weight: 900; width: 15px; height: 15px;
+      border-radius: 3px; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: #fff;
+    }
+    .n.cyan { background: var(--brand-cyan); }
+    .n.green { background: var(--profit-green); }
+    .n.gold { background: var(--accent-gold); }
+    .n.purple { background: var(--accent-purple); }
+    .n.red { background: var(--loss-red); }
+    .sh .lbl { color: var(--brand-cyan); }
+    .sh .lbl.green { color: var(--profit-green); }
+    .sh .lbl.gold { color: var(--accent-gold); }
+    .sh .lbl.purple { color: var(--accent-purple); }
+    .sh .lbl.red { color: var(--loss-red); }
+
+    p.bt { font-size: 8px; color: var(--text-muted); line-height: 1.4; margin-bottom: 1.5mm; }
+    strong.hl { color: var(--text-main); }
+
+    /* Callout */
+    .co {
+      background: var(--bg-card); border-left: 3px solid var(--brand-blue);
+      border-radius: 4px; padding: 1.8mm 2.2mm; font-size: 7.5px;
+      color: var(--text-muted); line-height: 1.4; margin-bottom: 1.5mm;
+    }
+    .co strong { color: var(--text-main); }
+    .co.green { border-left-color: var(--profit-green); background: #e8f5e9; }
+    .co.gold { border-left-color: var(--accent-gold); background: #fff8e1; }
+
+    /* Workflow */
+    .wf { display: flex; flex-direction: column; gap: 1.2mm; background: var(--bg-card); border: 1px solid var(--border-panel); border-radius: 5px; padding: 2mm; }
+    .wf-n { background: #fff; border: 1px solid var(--border-panel); border-radius: 3px; padding: 1.5mm 2mm; display: flex; align-items: center; justify-content: space-between; }
+    .wf-n-name { font-size: 8px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 3px; }
+    .wf-n-tech { font-size: 6.5px; font-family: var(--font-mono); color: var(--brand-cyan); font-weight: 600; }
+    .wf-a { text-align: center; font-size: 7.5px; color: var(--text-dim); line-height: 0.8; }
+
+    /* Formula */
+    .fbox { background: var(--bg-card-inner); border: 1px solid var(--border-panel); border-radius: 4px; padding: 1.8mm 2.2mm; margin-bottom: 1.5mm; }
+    .fbox-label { font-size: 7px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.8mm; }
+    .fbox-code { font-family: var(--font-mono); font-size: 7.5px; color: var(--brand-blue); font-weight: 600; }
+
+    /* Weight bars */
+    .wts { display: flex; flex-direction: column; gap: 1.2mm; }
+    .wt-r { display: flex; align-items: center; gap: 4px; font-size: 7.5px; }
+    .wt-l { width: 65px; color: var(--text-muted); font-weight: 500; flex-shrink: 0; font-size: 7px; }
+    .wt-t { flex: 1; height: 4px; background: #e0e4ea; border-radius: 3px; overflow: hidden; }
+    .wt-f { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #1565c0, #0d8a4a); }
+    .wt-v { font-family: var(--font-mono); font-weight: 700; font-size: 7px; width: 22px; text-align: right; color: var(--brand-cyan); }
+
+    /* Signals */
+    .sig-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2mm; margin-top: 1.5mm; }
+    .sig { background: #fff; border: 1px solid var(--border-panel); border-radius: 3px; padding: 1.2mm 1.5mm; text-align: center; }
+    .sig-n { font-size: 7px; font-weight: 800; text-transform: uppercase; }
+    .sig-r { font-family: var(--font-mono); font-size: 6px; color: var(--text-dim); }
+
+    /* ===== SCREENSHOTS ===== */
+    .shot {
+      position: relative; background: #f5f5f5;
+      border: 1.5px solid var(--border-panel); border-radius: 5px;
+      overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .shot img { width: 100%; height: auto; display: block; object-fit: cover; }
+    .shot-lbl {
+      position: absolute; bottom: 3px; left: 5px;
+      background: rgba(26,35,126,0.9);
+      padding: 1px 6px; border-radius: 3px;
+      font-size: 6.5px; font-family: var(--font-mono); color: #fff;
+      font-weight: 600;
+    }
+
+    /* Feature grid */
+    .fg { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm; }
+    .fg3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5mm; }
+    .fc { background: #fff; border: 1px solid var(--border-panel); border-radius: 4px; padding: 1.5mm 2mm; }
+    .fc-t { font-size: 7px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 3px; margin-bottom: 1px; }
+    .fc-d { font-size: 6.5px; color: var(--text-muted); line-height: 1.3; }
+
+    /* Comparison table */
+    .ctbl { width: 100%; border-collapse: collapse; font-size: 7px; }
+    .ctbl th { text-align: left; padding: 1.5mm 2mm; color: var(--text-muted); border-bottom: 1.5px solid var(--border-panel); font-weight: 600; text-transform: uppercase; font-size: 6.5px; }
+    .ctbl td { padding: 1.5mm 2mm; border-bottom: 1px solid #e8ecf1; font-family: var(--font-mono); font-size: 7px; }
+    .ctbl td.m { font-family: var(--font-sans); font-weight: 600; color: var(--text-main); }
+    .good { color: var(--profit-green); font-weight: 700; }
+    .bad { color: var(--loss-red); font-weight: 700; }
+
+    /* Winner */
+    .win-box {
+      background: #e8f5e9; border: 1.5px solid var(--profit-green);
+      border-radius: 5px; padding: 1.8mm 2.5mm;
+      display: flex; align-items: center; gap: 6px; margin-bottom: 1.5mm;
+    }
+    .win-box .wt { font-size: 8.5px; font-weight: 800; color: var(--profit-green); }
+    .win-box .wd { font-size: 7px; color: var(--text-main); }
+
+    /* Tech pills */
+    .tp-row { display: flex; flex-wrap: wrap; gap: 1.5mm; margin-top: 1mm; }
+    .tp { background: #e3f2fd; border: 1px solid #90caf9; border-radius: 3px; padding: 1.2mm 2.5mm; font-size: 6.5px; font-family: var(--font-mono); color: var(--brand-cyan); font-weight: 600; }
+
+    /* ===== FOOTER ===== */
+    .footer-bar {
+      background: linear-gradient(135deg, #1a237e, #0d47a1);
+      border-radius: 5px; padding: 2mm 4mm;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 7px; color: rgba(255,255,255,0.85);
+    }
+    .footer-bar strong { color: #fff; }
+
+    /* ===== PRINT ===== */
+    @page { size: 297mm 420mm; margin: 0; }
+    @media print {
+      body { background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .print-controls { display: none !important; }
+      .a3-poster {
+        margin: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+        width: 297mm !important; height: 420mm !important;
+        max-width: 297mm !important; max-height: 420mm !important;
+        page-break-after: avoid !important; page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="print-controls">
+    <button class="btn-action" onclick="window.print()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+        <rect x="6" y="14" width="12" height="8" />
+      </svg>
+      Print A3 Portrait / Save PDF
+    </button>
+  </div>
+
+  <div class="a3-poster">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header-banner">
+      <div class="header-left">
+        <div class="logo-box">
+          <img src="./poster_assets/pdeu_logo.jpg" alt="PDEU Logo" />
+        </div>
+        <div>
+          <h1 class="title-text">AI-Powered Daily Stock Ranking &amp; Decision Support System</h1>
+          <p class="subtitle-text">Real-Time Market Ingestion • Multi-Factor Technical Scoring • Paper Execution • Empirical "Follower vs. Contrarian" Backtesting</p>
+          <p class="author-text">23BCP406 Niva Amrutia &nbsp;•&nbsp; 23BCP407 Mahi Panara</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="dept-badge">Department of<br>Computer Science<br>&amp; Engineering, PDEU</div>
+        <div class="badge"><span class="dot"></span> BINANCE WS LIVE</div>
+        <div class="badge">8-FACTOR SCORING</div>
+      </div>
+    </header>
+
+    <div class="body-area">
+
+      <!-- ===== ROW 1: Problem + Workflow  |  AI Model ===== -->
+      <div class="row-2col">
+
+        <!-- Left: Problem & Workflow -->
+        <div class="panel b-cyan">
+          <h2 class="sh"><span class="n cyan">1</span><span class="lbl">System Overview &amp; Problem</span></h2>
+          <p class="bt">
+            Retail investors suffer capital erosion due to emotional biases and <strong class="hl">the "oversold trap"</strong> — buying assets based on oversold indicators during aggressive downtrends.
+          </p>
+          <div class="co">
+            <strong>Core Objective:</strong> Provide institutional-grade quantitative scoring, automated symbol ranking across 2000+ pairs, paper execution, and direct empirical proof of decision validity.
+          </div>
+
+          <h2 class="sh" style="margin-top:1mm;"><span class="n cyan">2</span><span class="lbl">End-to-End Workflow</span></h2>
+          <div class="wf">
+            <div class="wf-n"><span class="wf-n-name">📡 Market Ingestion</span><span class="wf-n-tech">Binance REST + WS</span></div>
+            <div class="wf-a">▼ 2000+ Pairs &amp; MiniTickers</div>
+            <div class="wf-n"><span class="wf-n-name">⚙️ DataService Engine</span><span class="wf-n-tech">Stream Cache</span></div>
+            <div class="wf-a">▼ 100-bar Kline Arrays</div>
+            <div class="wf-n"><span class="wf-n-name">🧠 Multi-Factor AI</span><span class="wf-n-tech">Trend-Conditioned</span></div>
+            <div class="wf-a">▼ Signals &amp; Rankings</div>
+            <div class="wf-n"><span class="wf-n-name">📈 Trading Desk</span><span class="wf-n-tech">Charts v5 + OMS</span></div>
+            <div class="wf-a">▼ Walk-Forward Validation</div>
+            <div class="wf-n"><span class="wf-n-name">⚔️ Backtester</span><span class="wf-n-tech">Follower vs. Contrarian</span></div>
+          </div>
+        </div>
+
+        <!-- Right: AI Model -->
+        <div class="panel b-green">
+          <h2 class="sh"><span class="n green">3</span><span class="lbl green">Quantitative AI Model</span></h2>
+          <p class="bt">
+            Composite scoring evaluates <strong class="hl">8 technical factors</strong>, normalized to [-100, +100] with dynamic weights:
+          </p>
+          <div class="fbox">
+            <div class="fbox-label">Composite Scoring Function</div>
+            <div class="fbox-code">S_comp = Σ (w_i × s_i) | Score ∈ [-100, +100]</div>
+          </div>
+          <div class="wts">
+            <div class="wt-r"><span class="wt-l">Trend (SMA)</span><div class="wt-t"><div class="wt-f" style="width:30%"></div></div><span class="wt-v">30%</span></div>
+            <div class="wt-r"><span class="wt-l">Momentum</span><div class="wt-t"><div class="wt-f" style="width:20%"></div></div><span class="wt-v">20%</span></div>
+            <div class="wt-r"><span class="wt-l">MACD + Accel</span><div class="wt-t"><div class="wt-f" style="width:18%"></div></div><span class="wt-v">18%</span></div>
+            <div class="wt-r"><span class="wt-l">Volume &amp; OBV</span><div class="wt-t"><div class="wt-f" style="width:10%"></div></div><span class="wt-v">10%</span></div>
+            <div class="wt-r"><span class="wt-l">Trend-Adj RSI</span><div class="wt-t"><div class="wt-f" style="width:8%"></div></div><span class="wt-v">8%</span></div>
+            <div class="wt-r"><span class="wt-l">Support/Resist</span><div class="wt-t"><div class="wt-f" style="width:5%"></div></div><span class="wt-v">5%</span></div>
+            <div class="wt-r"><span class="wt-l">Bollinger Bands</span><div class="wt-t"><div class="wt-f" style="width:5%"></div></div><span class="wt-v">5%</span></div>
+            <div class="wt-r"><span class="wt-l">Volatility ATR</span><div class="wt-t"><div class="wt-f" style="width:4%"></div></div><span class="wt-v">4%</span></div>
+          </div>
+          <div class="co green" style="margin-top:1.5mm;">
+            <strong>Breakthrough — Trend-Aware Conditioning:</strong><br>
+            In downtrends, oversold RSI (&lt;30) is flagged as <em>bearish continuation</em> rather than a buy signal, eliminating value traps.
+          </div>
+          <div class="sig-row">
+            <div class="sig"><div class="sig-n" style="color:var(--profit-green)">Strong Buy</div><div class="sig-r">≥ +50</div></div>
+            <div class="sig"><div class="sig-n" style="color:#2e7d32">Buy</div><div class="sig-r">+20 to +50</div></div>
+            <div class="sig"><div class="sig-n" style="color:var(--accent-gold)">Hold</div><div class="sig-r">-20 to +20</div></div>
+            <div class="sig"><div class="sig-n" style="color:#e53935">Sell</div><div class="sig-r">-50 to -20</div></div>
+            <div class="sig"><div class="sig-n" style="color:var(--loss-red)">Strong Sell</div><div class="sig-r">≤ -50</div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== ROW 2: WEBSITE SCREENSHOTS ===== -->
+      <div class="panel b-purple" style="flex: 0 0 auto;">
+        <h2 class="sh"><span class="n purple">4</span><span class="lbl purple">Website Platform — Live Screenshots</span></h2>
+        <div class="row-2col" style="gap: 2.5mm; margin-bottom: 2mm;">
+          <div class="shot">
+            <img src="./poster_assets/screenshot_terminal.jpg" alt="Live Terminal" />
+            <div class="shot-lbl">📊 Live Trading Terminal — BTC/USDT with AI Signal Overlay</div>
+          </div>
+          <div class="shot">
+            <img src="./poster_assets/screenshot_simulation.jpg" alt="Simulation Results" />
+            <div class="shot-lbl">⚔️ Follower vs Contrarian — Simulation Results Panel</div>
+          </div>
+        </div>
+        <div class="row-2col" style="gap: 2.5mm; margin-bottom: 2mm;">
+          <div class="shot">
+            <img src="./poster_assets/screenshot_rankings.png" alt="AI Rankings" />
+            <div class="shot-lbl">🏆 AI-Powered Daily Stock Rankings — Top 50 Symbols</div>
+          </div>
+          <div class="shot">
+            <img src="./poster_assets/screenshot_trade_history.png" alt="Trade History" />
+            <div class="shot-lbl">📋 Paper Trade History — Executed Orders with P&amp;L</div>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fc"><div class="fc-t">📊 Dynamic Candlestick Chart</div><div class="fc-d">Lightweight Charts v5 with live volume histograms, SMA, EMA, BB overlays across all timeframes.</div></div>
+          <div class="fc"><div class="fc-t">💼 Paper Execution Desk</div><div class="fc-d">$100K virtual balance with Market, Limit, Stop orders and built-in TP/SL management.</div></div>
+          <div class="fc"><div class="fc-t">⚡ Global MiniTicker Feed</div><div class="fc-d">Single WebSocket aggregating live prices &amp; 24h volume across all Binance trading pairs.</div></div>
+          <div class="fc"><div class="fc-t">🏆 Automated Daily Ranking</div><div class="fc-d">Top 50 pairs ranked by composite AI score with instant "One-Click Trade" action buttons.</div></div>
+        </div>
+      </div>
+
+      <!-- ===== ROW 3: Follower vs Contrarian  |  Results ===== -->
+      <div class="row-2col" style="flex: 1 1 auto;">
+
+        <!-- LEFT: Simulation -->
+        <div class="panel b-gold">
+          <h2 class="sh"><span class="n gold">5</span><span class="lbl gold">Follower vs. Contrarian Simulation</span></h2>
+          <p class="bt">
+            Empirical stress-testing answers the faculty inquiry: <em>"What if someone does the exact opposite of the AI?"</em>
+          </p>
+          <div class="win-box">
+            <span style="font-size:14px;">🏆</span>
+            <div>
+              <div class="wt">Verified Empirical Advantage</div>
+              <div class="wd">Follower Outperformed Contrarian &amp; Buy &amp; Hold</div>
+            </div>
+          </div>
+          <table class="ctbl">
+            <thead><tr><th>Metric</th><th>✅ Follower (AI)</th><th>🚫 Contrarian</th></tr></thead>
+            <tbody>
+              <tr><td class="m">Strategy Rule</td><td>Executes AI Signals</td><td>Inverts AI Signals</td></tr>
+              <tr><td class="m">Starting Capital</td><td>$100,000.00</td><td>$100,000.00</td></tr>
+              <tr><td class="m">Trend Capture</td><td class="good">Positive Alpha</td><td class="bad">Caught in Traps</td></tr>
+              <tr><td class="m">Drawdown Mgmt</td><td class="good">Lower Drawdown</td><td class="bad">Severe Capital Loss</td></tr>
+              <tr><td class="m">Win Rate</td><td class="good">Statistically Superior</td><td class="bad">Unfavorable Ratio</td></tr>
+            </tbody>
+          </table>
+          <div class="co gold" style="margin-top:1.5mm;">
+            <strong>Faculty Defense Point:</strong> Opposing a trend-conditioned system forces the contrarian into shorting uptrends and catching falling knives — guaranteeing long-term underperformance.
+          </div>
+        </div>
+
+        <!-- RIGHT: Results & Tech -->
+        <div class="panel b-red" style="display:flex; flex-direction:column; gap:2mm;">
+          <h2 class="sh"><span class="n red">6</span><span class="lbl red">Results &amp; Conclusion</span></h2>
+          <div class="co green">
+            <strong>Key Finding:</strong> The trend-conditioned AI engine consistently outperforms the contrarian strategy. By refusing to buy oversold assets during confirmed downtrends, the system avoids value traps that devastate the contrarian's portfolio.
+          </div>
+
+          <h2 class="sh" style="margin-top:0;"><span class="n purple">7</span><span class="lbl purple">Technology Stack</span></h2>
+          <div class="tp-row">
+            <span class="tp">JavaScript ES Modules</span>
+            <span class="tp">Vite 5.x</span>
+            <span class="tp">Lightweight Charts v5</span>
+            <span class="tp">Binance REST API</span>
+            <span class="tp">WebSocket Streams</span>
+            <span class="tp">Custom AI Engine</span>
+            <span class="tp">Walk-Forward Backtester</span>
+          </div>
+
+          <h2 class="sh" style="margin-top:1.5mm;"><span class="n cyan">8</span><span class="lbl">System Capabilities</span></h2>
+          <div class="fg3">
+            <div class="fc"><div class="fc-t">🔄 Real-Time Data</div><div class="fc-d">Live candlestick + 24h ticker via dual WebSocket with auto-reconnect.</div></div>
+            <div class="fc"><div class="fc-t">🧠 8-Factor AI</div><div class="fc-d">Trend-aware composite analysis with dynamic weight distribution.</div></div>
+            <div class="fc"><div class="fc-t">📊 2000+ Symbols</div><div class="fc-d">Automated scanning of the entire Binance USDT pair universe.</div></div>
+            <div class="fc"><div class="fc-t">⚔️ Validation</div><div class="fc-d">Walk-forward backtesting proving AI signal superiority.</div></div>
+            <div class="fc"><div class="fc-t">💼 Paper Trading</div><div class="fc-d">Full OMS with $100K virtual capital and position tracking.</div></div>
+            <div class="fc"><div class="fc-t">📱 Terminal UI</div><div class="fc-d">Bloomberg-style dark interface with multi-panel tabs.</div></div>
+          </div>
+
+          <div class="co" style="margin-top:auto;">
+            <strong>Academic Contribution:</strong> This system demonstrates that a purely technical, trend-conditioned quantitative scoring system — without machine learning — can produce actionable trading signals with empirically validated edge over naive contrarian approaches.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer-bar">
+      <div><strong>23BCP406 Niva Amrutia • 23BCP407 Mahi Panara</strong> — Pandit Deendayal Energy University</div>
+      <div><strong>Stack:</strong> JavaScript • Vite • Lightweight Charts v5 • Binance WebSocket API</div>
+      <div><strong>Status:</strong> Validated via Walk-Forward Simulation • Academic Year 2026</div>
+    </footer>
+
+  </div>
+
+</body>
+</html>
